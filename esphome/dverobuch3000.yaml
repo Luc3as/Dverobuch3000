@@ -1,0 +1,169 @@
+esphome:
+  name: dverobuch3000
+  friendly_name: Dverobuch3000
+
+esp32:
+  board: esp32cam
+  framework:
+    type: arduino
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  manual_ip:
+    static_ip: !secret static_ip
+    gateway: !secret gateway
+    subnet: 255.255.255.0 
+    dns1: !secret dns1
+  ap:
+    ssid: "Dverobuch3000 Fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+i2c:
+  - id: camera_i2c
+    sda: GPIO26
+    scl: GPIO27
+
+# ESP32-CAM Camera Configuration
+# OV2640 camera module
+esp32_camera:
+  external_clock:
+    pin: GPIO0
+    frequency: 20MHz
+  i2c_id: camera_i2c
+  data_pins: [GPIO5, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  name: Dverobuch3000 kamera
+  resolution: XGA
+  max_framerate: 8 fps
+  idle_framerate: 1 fps
+  jpeg_quality: 10
+  agc_gain_ceiling: 32x
+  brightness: 2
+
+# Web server for direct camera stream access
+esp32_camera_web_server:
+  - port: 8080
+    mode: stream
+  - port: 8081
+    mode: snapshot
+
+button:
+  - platform: restart
+    name: Dverobuch3000 reštart
+
+text_sensor:
+  - platform: template
+    name: Dverobuch3000 uptime
+    lambda: |-
+      uint32_t dur = id(uptime_s).state;
+      int dys = 0;
+      int hrs = 0;
+      int mnts = 0;
+      if (dur > 86399) {
+        dys = trunc(dur / 86400);
+        dur = dur - (dys * 86400);
+      }
+      if (dur > 3599) {
+        hrs = trunc(dur / 3600);
+        dur = dur - (hrs * 3600);
+      }
+      if (dur > 59) {
+        mnts = trunc(dur / 60);
+        dur = dur - (mnts * 60);
+      }
+      char buffer[17];
+      sprintf(buffer, "%ud %02uh %02um %02us", dys, hrs, mnts, dur);
+      return {buffer};
+    icon: mdi:clock-start
+    update_interval: 60s
+  
+sensor:
+  - platform: uptime
+    id: uptime_s
+    update_interval: 60s
+
+  - platform: wifi_signal
+    name: Dverobuch3000 WiFi Signal
+    update_interval: 60s  
+
+binary_sensor:
+  # Knock sensor input from Arduino Nano (D7 -> GPIO12)
+  # Triggers when knock pattern "SS" (two knocks) is detected
+  - platform: gpio
+    pin: GPIO12
+    name: "Knock Sensor"
+    device_class: vibration
+    id: knock_sensor_raw
+
+  # Error indicator from Arduino Nano (D10 -> GPIO15)
+  # HIGH when IMU communication fails
+  - platform: gpio
+    pin: GPIO15
+    name: "Error Sensor"
+    device_class: problem
+
+  # Door open signal from Arduino Nano (D8 -> GPIO13)
+  # Triggered by gyroscope Y-axis positive rotation
+  - platform: gpio
+    pin: GPIO13
+    name: "Door Open move"
+    id: door_open_move
+    internal: true
+    on_press:
+      then:
+        - script.execute: set_door_state_open
+
+  # Door close signal from Arduino Nano (D9 -> GPIO14)
+  # Triggered by gyroscope Y-axis negative rotation
+  - platform: gpio
+    pin: GPIO14
+    name: "Door Close move"
+    id: door_close_move
+    internal: true
+    on_press:
+      then:
+        - script.execute: set_door_state_closed
+
+  # Combined door state sensor exposed to Home Assistant
+  - platform: template
+    name: "Door State"
+    device_class: door
+    id: door_state
+    lambda: |-
+      return id(door_state_var);
+
+globals:
+  - id: door_state_var
+    type: bool
+    restore_value: no
+    initial_value: 'false'  # 'false' = closed, 'true' = open
+
+script:
+  - id: set_door_state_open
+    then:
+      - globals.set:
+          id: door_state_var
+          value: 'true'
+
+  - id: set_door_state_closed
+    then:
+      - globals.set:
+          id: door_state_var
+          value: 'false'
