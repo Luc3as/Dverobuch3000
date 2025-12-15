@@ -17,6 +17,7 @@ Inteligentná kukátková kamera s detekciou klopania, monitorovaním stavu dver
 Traditional door peepholes are outdated - you have to physically walk to the door and look through a tiny lens to see who's there. **Dverobuch3000** transforms your door into a smart entrance by replacing the standard peephole with a WiFi-connected camera system.
 
 When someone knocks, the system:
+
 1. **Detects the knock** using a piezo sensor and confirms it's a real knock pattern (not just vibration)
 2. **Checks if the door moved** - if the door opens right after the "knock", it was probably just you leaving, so no notification is sent
 3. **Optionally uses AI** (Google Gemini) to analyze the camera image and verify a person is actually standing there
@@ -40,6 +41,7 @@ The device also continuously monitors whether the door is open or closed using a
 The system uses two microcontrollers working together:
 
 1. **Arduino Nano** - Handles sensor processing:
+
    - BMI160 6-axis IMU for door movement detection (gyroscope Y-axis)
    - LM358-amplified piezo sensor for knock detection
    - Outputs digital signals to ESP32-CAM
@@ -51,16 +53,16 @@ The system uses two microcontrollers working together:
 
 ### Bill of Materials
 
-| Qty | Component | Description |
-|-----|-----------|-------------|
-| 1 | ESP32-CAM | AI-Thinker module with OV2640 camera |
-| 1 | Arduino Nano | ATmega328P |
-| 1 | BMI160 | 6-axis IMU (accelerometer + gyroscope) |
-| 1 | LM358 | Weak signal amplifier module |
-| 1 | Piezo element | For knock detection |
-| 1 | LED + Resistor | Status indicator (220Ω) |
-| - | Wires | Dupont jumper wires |
-| 1 | 5V Power Supply | 1A minimum recommended |
+| Qty | Component       | Description                            |
+| --- | --------------- | -------------------------------------- |
+| 1   | ESP32-CAM       | AI-Thinker module with OV2640 camera   |
+| 1   | Arduino Nano    | ATmega328P                             |
+| 1   | BMI160          | 6-axis IMU (accelerometer + gyroscope) |
+| 1   | LM358           | Weak signal amplifier module           |
+| 1   | Piezo element   | For knock detection                    |
+| 1   | LED + Resistor  | Status indicator (220Ω)                |
+| -   | Wires           | Dupont jumper wires                    |
+| 1   | 5V Power Supply | 1A minimum recommended                 |
 
 ### Wiring
 
@@ -68,26 +70,26 @@ The system uses two microcontrollers working together:
 
 #### Arduino Nano Pinout
 
-| Pin | Function |
-|-----|----------|
-| A0 | Knock sensor (from LM358 amplifier) |
-| D7 | Knock output → ESP32 GPIO12 |
-| D8 | Door open output → ESP32 GPIO13 |
-| D9 | Door close output → ESP32 GPIO14 |
-| D10 | Error indicator → ESP32 GPIO15 |
-| A4 (SDA) | BMI160 I2C |
-| A5 (SCL) | BMI160 I2C |
+| Pin      | Function                            |
+| -------- | ----------------------------------- |
+| A0       | Knock sensor (from LM358 amplifier) |
+| D7       | Knock output → ESP32 GPIO12         |
+| D8       | Door open output → ESP32 GPIO13     |
+| D9       | Door close output → ESP32 GPIO14    |
+| D10      | Error indicator → ESP32 GPIO15      |
+| A4 (SDA) | BMI160 I2C                          |
+| A5 (SCL) | BMI160 I2C                          |
 
 #### ESP32-CAM Pinout
 
-| Pin | Function |
-|-----|----------|
+| Pin    | Function                          |
+| ------ | --------------------------------- |
 | GPIO12 | Knock sensor input (from Nano D7) |
-| GPIO13 | Door open input (from Nano D8) |
-| GPIO14 | Door close input (from Nano D9) |
-| GPIO15 | Error input (from Nano D10) |
-| GPIO26 | Camera I2C SDA |
-| GPIO27 | Camera I2C SCL |
+| GPIO13 | Door open input (from Nano D8)    |
+| GPIO14 | Door close input (from Nano D9)   |
+| GPIO15 | Error input (from Nano D10)       |
+| GPIO26 | Camera I2C SDA                    |
+| GPIO27 | Camera I2C SCL                    |
 
 ### Installation
 
@@ -127,15 +129,15 @@ esphome run esphome/dverobuch3000.yaml
 
 ### Home Assistant Entities
 
-| Entity | Type | Description |
-|--------|------|-------------|
-| `camera.dverobuch3000` | Camera | Live video feed |
-| `binary_sensor.knock_sensor` | Binary Sensor | Knock detection |
-| `binary_sensor.door_state` | Binary Sensor | Door open/closed |
-| `binary_sensor.error_sensor` | Binary Sensor | System error indicator |
-| `sensor.dverobuch3000_wifi_signal` | Sensor | WiFi RSSI (dBm) |
-| `sensor.dverobuch3000_uptime` | Sensor | Device uptime |
-| `button.dverobuch3000_restart` | Button | Restart device |
+| Entity                             | Type          | Description            |
+| ---------------------------------- | ------------- | ---------------------- |
+| `camera.dverobuch3000`             | Camera        | Live video feed        |
+| `binary_sensor.knock_sensor`       | Binary Sensor | Knock detection        |
+| `binary_sensor.door_state`         | Binary Sensor | Door open/closed       |
+| `binary_sensor.error_sensor`       | Binary Sensor | System error indicator |
+| `sensor.dverobuch3000_wifi_signal` | Sensor        | WiFi RSSI (dBm)        |
+| `sensor.dverobuch3000_uptime`      | Sensor        | Device uptime          |
+| `button.dverobuch3000_restart`     | Button        | Restart device         |
 
 ### Example Automation
 
@@ -147,6 +149,17 @@ See [docs/HOME_ASSISTANT.md](docs/HOME_ASSISTANT.md) for complete automation exa
 
 The device replaces a standard door peephole viewer. The camera lens protrudes through the door to the exterior, while electronics remain on the interior side.
 
+### Assembly Photos
+
+![Assembly Interior](images/assembly-interior.jpg)
+_Electronics mounted inside the 3D printed enclosure: Arduino Nano, ESP32-CAM, BMI160 IMU (purple), and LM358 amplifier (green)_
+
+![Assembly Wiring](images/assembly-wiring.jpg)
+_Wiring detail showing connections between components_
+
+![Piezo Element](images/assembly-piezo.jpg)
+_Large piezo element covered with kapton tape for knock detection_
+
 ---
 
 ## Slovensky
@@ -156,6 +169,7 @@ The device replaces a standard door peephole viewer. The camera lens protrudes t
 Tradičné kukátka vo dverách sú zastarané - musíte fyzicky prísť ku dverám a pozerať cez maličký objektív. **Dverobuch3000** premení vaše dvere na inteligentný vchod tým, že nahradí štandardné kukátko WiFi kamerovým systémom.
 
 Keď niekto zaklope, systém:
+
 1. **Detekuje klopanie** pomocou piezo senzora a overí, že ide o skutočné klopanie (nie len vibrácie)
 2. **Skontroluje pohyb dverí** - ak sa dvere otvoria hneď po "zaklopaní", pravdepodobne ste to len vy odchádzajúci, takže notifikácia sa nepošle
 3. **Voliteľne použije AI** (Google Gemini) na analýzu obrazu z kamery a overenie, že tam skutočne niekto stojí
@@ -179,6 +193,7 @@ Zariadenie tiež nepretržite monitoruje, či sú dvere otvorené alebo zatvoren
 Systém používa dva mikrokontroléry:
 
 1. **Arduino Nano** - Spracovanie senzorov:
+
    - BMI160 6-osový IMU pre detekciu pohybu dverí (os Y gyroskopu)
    - LM358-zosilnený piezo senzor pre detekciu klopania
    - Výstup digitálnych signálov do ESP32-CAM
@@ -190,16 +205,16 @@ Systém používa dva mikrokontroléry:
 
 ### Zoznam súčiastok
 
-| Ks | Súčiastka | Popis |
-|----|-----------|-------|
-| 1 | ESP32-CAM | AI-Thinker modul s OV2640 kamerou |
-| 1 | Arduino Nano | ATmega328P |
-| 1 | BMI160 | 6-osový IMU (akcelerometer + gyroskop) |
-| 1 | LM358 | Modul zosilňovača slabého signálu |
-| 1 | Piezo element | Pre detekciu klopania |
-| 1 | LED + Rezistor | Indikátor stavu (220Ω) |
-| - | Káble | Dupont prepojovacie káble |
-| 1 | 5V Zdroj | Minimálne 1A odporúčané |
+| Ks  | Súčiastka      | Popis                                  |
+| --- | -------------- | -------------------------------------- |
+| 1   | ESP32-CAM      | AI-Thinker modul s OV2640 kamerou      |
+| 1   | Arduino Nano   | ATmega328P                             |
+| 1   | BMI160         | 6-osový IMU (akcelerometer + gyroskop) |
+| 1   | LM358          | Modul zosilňovača slabého signálu      |
+| 1   | Piezo element  | Pre detekciu klopania                  |
+| 1   | LED + Rezistor | Indikátor stavu (220Ω)                 |
+| -   | Káble          | Dupont prepojovacie káble              |
+| 1   | 5V Zdroj       | Minimálne 1A odporúčané                |
 
 ### Inštalácia
 
@@ -242,6 +257,17 @@ esphome run esphome/dverobuch3000.yaml
 ![Nainštalované](images/installed.jpg)
 
 Zariadenie nahrádza štandardné kukátko vo dverách. Objektív kamery vyčnieva cez dvere von, elektronika zostáva na vnútornej strane.
+
+### Fotky montáže
+
+![Montáž interiér](images/assembly-interior.jpg)
+_Elektronika namontovaná v 3D tlačenom kryte: Arduino Nano, ESP32-CAM, BMI160 IMU (fialový), a LM358 zosilňovač (zelený)_
+
+![Detail zapojenia](images/assembly-wiring.jpg)
+_Detail zapojenia ukazujúci prepojenia medzi komponentmi_
+
+![Piezo element](images/assembly-piezo.jpg)
+_Veľký piezo element prekrytý kapton páskou pre detekciu klopania_
 
 ---
 
